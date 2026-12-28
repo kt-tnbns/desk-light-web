@@ -1,0 +1,8 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      BOARD: ${BOARD:-192.168.1.70}
+    ports:
+      - "${PORT:-8088}:80"

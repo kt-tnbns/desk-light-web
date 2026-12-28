@@ -1,0 +1,42 @@
+# ${BOARD} is filled in from the environment when the container starts.
+server {
+  listen 80;
+  server_tokens off;
+  root /usr/share/nginx/html;
+
+  gzip on;
+  gzip_types text/css application/javascript image/svg+xml application/json;
+
+  add_header Cache-Control "no-cache";
+  add_header X-Frame-Options "DENY";
+  add_header X-Content-Type-Options "nosniff";
+  add_header Referrer-Policy "no-referrer";
+
+  # Says whether this container is alive. It does not depend on the board.
+  location = /healthz {
+    access_log off;
+    default_type text/plain;
+    return 200 "ok\n";
+  }
+
+  location /api/ {
+    access_log off;
+    client_max_body_size 8k;
+    proxy_pass http://${BOARD};
+    proxy_http_version 1.1;
+    proxy_set_header Connection "close";
+    proxy_connect_timeout 3s;
+    proxy_read_timeout 15s;
+    error_page 502 504 = @board_down;
+  }
+
+  # The page shows this text as is, and knows its English version.
+  location @board_down {
+    default_type "text/plain; charset=utf-8";
+    return 503 "ส่งคำสั่งไม่ถึงบอร์ด ลองอีกครั้ง";
+  }
+
+  location / {
+    try_files $uri $uri/ =404;
+  }
+}

@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>ไฟโต๊ะ</title>
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="anuphan.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Anuphan;src:url(anuphan.woff2) format("woff2");font-weight:100 700;font-display:swap}
+:root{color-scheme:dark;--bg:#080808;--panel:#101010;--ink:#f3f1ee;--soft:#aaa7a3;--line:#262626;--fill:#1f1f1f;--edge:#73706c;--lamp:#ffd9a6;--on:#111;--bad:#ffb0a3;--out:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}
+html{scrollbar-color:var(--edge) var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Anuphan,"Sukhumvit Set",Roboto,sans-serif;font-variant-numeric:tabular-nums;accent-color:var(--lamp);caret-color:var(--lamp)}
+::selection{background:var(--lamp);color:var(--on)}
+h1,h2,summary{font-weight:300}
+h1{font-size:clamp(1.55rem,1.1rem + 2vw,2.9rem);line-height:1.35;margin:0;text-wrap:balance}
+h2,summary{font-size:1.6rem;line-height:1.4;margin:0 0 14px}
+h3{font-size:1rem;font-weight:600;margin:26px 0 8px}
+p{margin:4px 0}.soft{color:var(--soft);font-size:.94rem}.bad{color:var(--bad)}
+header{position:sticky;top:0;height:42vh;height:42svh;min-height:250px;z-index:2;background:var(--bg);overflow:hidden}
+#gl{display:block;width:100%;height:100%;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.lang{position:absolute;top:14px;right:16px;display:flex;background:#101010cc;border:1px solid var(--line);border-radius:8px;padding:3px}
+.lang button{min-height:38px;min-width:44px;padding:4px 10px;border-radius:5px;background:none;color:var(--soft);font-size:.92rem}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+.now{position:absolute;inset:auto 0 0;padding:56px 20px 14px;background:linear-gradient(#08080800,#080808d9 62%,var(--bg));pointer-events:none}
+.now p{margin:0;color:var(--soft)}.now p.bad{color:var(--bad)}
+.panel{padding:0 20px 64px;max-width:620px;margin:auto}
+section,details{padding:30px 0;border-bottom:1px solid var(--line)}
+section:first-child{padding-top:14px}
+@media(min-width:900px){
+  main{display:grid;grid-template-columns:minmax(0,1fr) 460px}
+  header{height:100vh;height:100svh}
+  .now{padding:120px 48px 44px}
+  .panel{width:100%;margin:0;padding:24px 40px 96px;background:var(--panel)}
+  section,details{padding:44px 0}
+}
+@media(max-width:899px){.lang{right:auto;left:16px}}
+@media(max-height:480px) and (max-width:899px){header{position:relative;height:250px}}
+.flat header{height:auto;min-height:0}.flat #gl,.flat .tap{display:none}.flat .now{position:static;padding-top:24px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:7px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row label{flex:1}
+.ends{display:flex;justify-content:space-between;margin-bottom:20px}.tap{margin-top:14px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{font:inherit;font-weight:550;color:var(--ink);background:var(--fill);border:1px solid transparent;border-radius:6px;padding:9px 17px;min-height:46px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--out)}
+button:hover{border-color:var(--edge)}button:active{transform:scale(.97)}
+button.main{background:var(--ink);color:var(--on)}button.main:hover{background:#fff}
+button:disabled,input:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+input[type=number],input[type=time],input[type=password],select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--edge);border-radius:6px;padding:8px 12px;min-height:46px}
+input[type=number]{width:98px}select,input[type=password]{width:100%}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;--track:linear-gradient(90deg,var(--lamp) calc(var(--v,.5)*100%),var(--fill) 0)}
+#temp{--track:linear-gradient(90deg,#ffb765,#ffe0b5 50%,#fff8ee)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;border:0;background:var(--ink);box-shadow:0 3px 10px #0009;transition:transform .2s var(--out)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:0;background:var(--ink);box-shadow:0 3px 10px #0009}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:60px;height:34px;margin:0;border-radius:17px;background:var(--fill);border:1px solid var(--edge);position:relative;cursor:pointer;transition:background .35s,border-color .35s}
+.sw:after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--soft);transition:transform .35s var(--out),background .35s}
+.sw:checked{background:var(--lamp);border-color:var(--lamp)}.sw:checked:after{transform:translateX(26px);background:var(--on)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}.days label{position:relative}
+.days input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.days span{display:grid;place-items:center;height:46px;border-radius:6px;background:var(--fill);transition:background .25s,color .25s}
+.days input:checked+span{background:var(--ink);color:var(--on);font-weight:650}
+.days input:focus-visible+span{outline:2px solid var(--lamp);outline-offset:3px}
+.ruler{position:relative;height:84px;margin:12px 0 4px}
+.track{position:absolute;left:0;right:0;top:36px;height:8px;border-radius:4px;background:var(--fill);overflow:hidden}
+.zone{position:absolute;inset:0 auto 0 0;background:var(--edge)}
+.pin{position:absolute;top:28px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:var(--lamp);transition:left .5s var(--out)}
+.tick{position:absolute;top:56px;transform:translateX(-50%);font-size:.84rem;color:var(--soft);white-space:nowrap}
+.cm{position:absolute;top:-4px;transform:translateX(-50%);font-weight:650;white-space:nowrap;transition:left .5s var(--out)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--fill);border-radius:8px;padding:4px}
+.seg button{min-height:42px;padding:4px;background:none;color:var(--soft)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+.when{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 6px;text-align:center}.when button{padding:4px 0;width:46px;flex:none}
+#sum{font-size:1.35rem;font-weight:300;line-height:1.4}
+#bars{margin:14px 0}
+.bar{display:grid;grid-template-columns:74px 1fr 122px;gap:12px;align-items:center;width:100%;min-height:38px;padding:0;font-size:.95rem;font-weight:400;text-align:left;border-radius:4px}
+button.bar{background:none;min-height:44px}button.bar:hover{border-color:transparent;background:var(--fill)}button.bar:active{transform:none}
+.bar i{display:block;height:8px;border-radius:2px;background:var(--lamp);transform:scaleX(var(--w));transform-origin:0;transition:transform .5s var(--out)}
+.bar b{font-weight:500;text-align:right;white-space:nowrap}button.bar b:after{content:"›";color:var(--soft);margin-left:9px}
+ol{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+li{display:flex;gap:14px;padding:8px 0;border-top:1px solid var(--line)}li:first-child{border:0}li time{color:var(--soft);flex:none;min-width:88px}
+summary{cursor:pointer;margin:0}summary::marker{color:var(--edge);font-size:.8em}details[open] summary{margin-bottom:14px}
+#net{overflow-wrap:anywhere}
+#msg{position:fixed;z-index:3;left:50%;bottom:20px;transform:translate(-50%,12px);max-width:calc(100% - 32px);background:var(--ink);color:var(--on);padding:12px 20px;border-radius:6px;box-shadow:0 10px 30px #000a;visibility:hidden;opacity:0;transition:opacity .25s,transform .35s var(--out)}
+#msg.show{visibility:visible;opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main>
+<header><canvas id="gl" aria-hidden="true"></canvas><div class="now"><h1 id="head">กำลังติดต่อบอร์ด…</h1><p id="sub"></p></div><div class="lang" role="group" aria-label="ภาษา / Language"><button data-lang="th" lang="th" aria-label="ไทย">TH</button><button data-lang="en" lang="en" aria-label="English">EN</button></div></header>
+<div class="panel">
+<section data-cam>
+<h2>ไฟ</h2>
+<div class="row"><label for="desk">ไฟโต๊ะ</label><input class="sw" type="checkbox" role="switch" id="desk"></div>
+<div class="row"><label for="bar">Light bar</label><input class="sw" type="checkbox" role="switch" id="bar"></div>
+<div class="btns"><button class="main" data-do="all" data-v="1">เปิดทั้งคู่</button><button data-do="all" data-v="0">ปิดทั้งคู่</button></div>
+<p class="soft tap">แตะแสงหลังโต๊ะหรือ light bar ในภาพก็เปิดปิดได้</p>
+</section>
+
+<section data-cam>
+<h2>แสงของ light bar</h2>
+<h3><label for="bright">ความสว่าง</label> <span id="brightv" class="soft"></span></h3>
+<input type="range" id="bright" min="0" max="15">
+<h3><label for="temp">สีแสง</label> <span id="tempv" class="soft"></span></h3>
+<input type="range" id="temp" min="0" max="15">
+<div class="ends soft"><span>ส้มอุ่น</span><span>ขาวเย็น</span></div>
+<p class="soft">สวิตช์ light bar ไม่ตรงกับไฟจริง? <span id="fixask"></span></p>
+<div class="btns"><button id="barfix">แก้สถานะ</button></div>
+</section>
+
+<div data-cam>
+<section>
+<h2>เปิดปิดอัตโนมัติ</h2>
+<div class="row"><label for="auto">ใช้เซนเซอร์คุมไฟ</label><input class="sw" type="checkbox" role="switch" id="auto" data-set></div>
+<div class="row"><label for="auto_desk">คุมไฟโต๊ะ</label><input class="sw" type="checkbox" role="switch" id="auto_desk" data-set></div>
+<div class="row"><label for="auto_bar">คุม light bar</label><input class="sw" type="checkbox" role="switch" id="auto_bar" data-set></div>
+<h3>พักชั่วคราว</h3>
+<p id="pausev" class="soft">ไฟจะไม่เปิดปิดเองระหว่างพัก</p>
+<div class="btns"><button data-do="pause" data-v="30">30 นาที</button><button data-do="pause" data-v="60">1 ชม.</button><button data-do="pause" data-v="180">3 ชม.</button><button data-do="pause" data-v="0" id="pausex" hidden>เลิกพัก</button></div>
+</section>
+
+<section>
+<h2>ระยะและการหน่วงเวลา</h2>
+<div class="ruler" role="img" aria-label="ระยะที่เซนเซอร์วัดได้"><div class="track"><div class="zone" id="zone"></div></div><div class="pin" id="pin"></div><div class="cm" id="cm"></div><div class="tick" id="tn"></div><div class="tick" id="tf"></div></div>
+<form id="fsense">
+<div class="row"><label for="near">ใกล้กว่านี้ถือว่ามีคน (ซม.)</label><input type="number" id="near" min="10" max="150" required></div>
+<div class="row"><label for="far">ไกลกว่านี้ถือว่าไม่มีคน (ซม.)</label><input type="number" id="far" min="15" max="160" required></div>
+<div class="row"><label for="sit">นั่งกี่วินาทีจึงเปิดไฟ</label><input type="number" id="sit" min="0" max="60" step="0.5" required></div>
+<div class="row"><label for="leave">ลุกกี่วินาทีจึงปิดไฟ</label><input type="number" id="leave" min="5" max="7200" required></div>
+<div class="row"><label for="remind">เตือนพักทุกกี่นาที (0 = ปิด)</label><input type="number" id="remind" min="0" max="240" required></div>
+<p class="soft">ตอนเตือนพัก light bar จะวูบ 2 ครั้ง</p>
+<div class="btns"><button class="main">บันทึกค่า</button><button type="button" data-do="wink">ลองวูบ</button><button type="button" data-do="defaults" data-ask="กลับไปใช้ค่าเริ่มต้นทั้งหมด รวมช่วงเวลาทำงานด้วย?">ค่าเริ่มต้น</button></div>
+</form>
+</section>
+</div>
+
+<section data-cam>
+<h2>ช่วงเวลาทำงาน</h2>
+<form id="fsched">
+<div class="row"><label for="sched">เปิดไฟเองเฉพาะบางเวลา</label><input class="sw" type="checkbox" role="switch" id="sched"></div>
+<div class="row"><label for="start">ตั้งแต่</label><input type="time" id="start" required></div>
+<div class="row"><label for="end">ถึง</label><input type="time" id="end" required></div>
+<h3>วันที่ใช้</h3>
+<div class="days" id="days"></div>
+<p class="soft" id="schednote"></p>
+<p class="soft tap">นาฬิกาในภาพเดินรอบละ 24 ชม. เที่ยงคืนอยู่บนสุด แถบสว่างคือช่วงที่ไฟเปิดเองได้</p>
+<div class="btns"><button class="main">บันทึกช่วงเวลา</button></div>
+</form>
+</section>
+
+<div data-cam>
+<section>
+<h2>ปิดไฟเมื่อครบเวลา</h2>
+<p id="sleepv" class="soft">ยังไม่ได้ตั้ง</p>
+<div class="btns"><button data-do="sleep" data-v="15">15 นาที</button><button data-do="sleep" data-v="30">30 นาที</button><button data-do="sleep" data-v="60">1 ชม.</button><button data-do="sleep" data-v="0" id="sleepx" hidden>ยกเลิก</button></div>
+</section>
+
+<section>
+<h2>เวลาที่นั่งโต๊ะ</h2>
+<p id="nostats" class="soft"></p>
+<div id="stats" hidden>
+<div class="seg" role="group" aria-label="ช่วง / Range"><button data-view="week">สัปดาห์</button><button data-view="month">เดือน</button><button data-view="year">ปี</button></div>
+<div class="when"><button id="older">‹</button><span id="range"></span><button id="newer">›</button></div>
+<p id="sum"></p>
+<p id="avg" class="soft"></p>
+<div id="bars"></div>
+<p id="since" class="soft"></p>
+<div class="btns"><button id="csv">ดาวน์โหลด CSV</button></div>
+</div>
+</section>
+<details><summary>บันทึกเหตุการณ์</summary><ol id="log"></ol></details>
+
+<details id="device"><summary>Wi-Fi และอุปกรณ์</summary>
+<p id="net"></p>
+<form id="fwifi">
+<h3><label for="ssid">ชื่อ Wi-Fi (2.4GHz)</label></h3>
+<select id="ssid"><option value="">กดค้นหาก่อน</option></select>
+<h3><label for="pass">รหัส Wi-Fi</label></h3>
+<input type="password" id="pass" maxlength="63" autocomplete="off">
+<div class="btns"><button type="button" id="scan">ค้นหา Wi-Fi</button><button class="main">เชื่อมต่อ</button></div>
+</form>
+<h3>รีโมต Xiaomi</h3>
+<p id="remotev" class="soft"></p>
+<div class="btns"><button data-do="learn">จำรีโมต</button></div>
+<h3>จับคู่ light bar</h3>
+<p class="soft">ถอดปลั๊ก light bar เสียบใหม่ แล้วกดปุ่มนี้ภายใน 10 วินาที</p>
+<div class="btns"><button data-do="pair">จับคู่</button></div>
+<h3>บอร์ด</h3>
+<p id="board" class="soft"></p>
+<div class="btns"><button data-do="reboot" data-ask="เริ่มบอร์ดใหม่?">เริ่มบอร์ดใหม่</button><button data-do="clearstats" data-ask="ลบสถิติทั้งหมดถาวร? ดาวน์โหลด CSV เก็บไว้ก่อนได้">ล้างสถิติ</button></div>
+</details>
+</div>
+</div>
+</main>
+<div id="msg" role="status"></div>
+<script src="scene.js"></script>
+<script>
+const $=id=>document.getElementById(id),MAX=170,WEEK={th:['อา','จ','อ','พ','พฤ','ศ','ส'],en:['Su','Mo','Tu','We','Th','Fr','Sa']};
+// English for every fixed Thai text, including messages the board sends.
+const EN={
+  "ไฟโต๊ะ":"Desk light",
+  "กำลังติดต่อบอร์ด…":"Connecting to the board…",
+  "ไฟ":"Lights",
+  "เปิดทั้งคู่":"Both on",
+  "ปิดทั้งคู่":"Both off",
+  "แตะแสงหลังโต๊ะหรือ light bar ในภาพก็เปิดปิดได้":"You can also tap the glow behind the desk or the light bar in the picture",
+  "แสงของ light bar":"Light bar tone",
+  "ความสว่าง":"Brightness",
+  "สีแสง":"Colour",
+  "ส้มอุ่น":"Warm",
+  "ขาวเย็น":"Cool",
+  "สวิตช์ light bar ไม่ตรงกับไฟจริง?":"Light bar switch out of step with the real light?",
+  "แก้สถานะ":"Correct the switch",
+  "เปิดปิดอัตโนมัติ":"Automatic control",
+  "ใช้เซนเซอร์คุมไฟ":"Let the sensor control lights",
+  "คุมไฟโต๊ะ":"Control the desk light",
+  "คุม light bar":"Control the light bar",
+  "พักชั่วคราว":"Pause for a while",
+  "ไฟจะไม่เปิดปิดเองระหว่างพัก":"Lights stay as they are while paused",
+  "30 นาที":"30 min",
+  "15 นาที":"15 min",
+  "1 ชม.":"1 hr",
+  "3 ชม.":"3 hr",
+  "เลิกพัก":"Resume",
+  "ระยะและการหน่วงเวลา":"Distance and delays",
+  "ใกล้กว่านี้ถือว่ามีคน (ซม.)":"Closer than this means seated (cm)",
+  "ไกลกว่านี้ถือว่าไม่มีคน (ซม.)":"Farther than this means away (cm)",
+  "นั่งกี่วินาทีจึงเปิดไฟ":"Seconds seated before lights on",
+  "ลุกกี่วินาทีจึงปิดไฟ":"Seconds away before lights off",
+  "เตือนพักทุกกี่นาที (0 = ปิด)":"Break reminder every (min, 0 = off)",
+  "ตอนเตือนพัก light bar จะวูบ 2 ครั้ง":"The light bar dips twice as a reminder",
+  "บันทึกค่า":"Save settings",
+  "ลองวูบ":"Try the dip",
+  "ค่าเริ่มต้น":"Defaults",
+  "กลับไปใช้ค่าเริ่มต้นทั้งหมด รวมช่วงเวลาทำงานด้วย?":"Reset every setting to its default, including active hours?",
+  "ช่วงเวลาทำงาน":"Active hours",
+  "เปิดไฟเองเฉพาะบางเวลา":"Only turn on at certain times",
+  "ตั้งแต่":"From",
+  "ถึง":"To",
+  "วันที่ใช้":"Days",
+  "นาฬิกาในภาพเดินรอบละ 24 ชม. เที่ยงคืนอยู่บนสุด แถบสว่างคือช่วงที่ไฟเปิดเองได้":"The wall clock runs a 24-hour lap with midnight at the top. The bright arc is when lights may turn on.",
+  "บันทึกช่วงเวลา":"Save hours",
+  "ปิดไฟเมื่อครบเวลา":"Sleep timer",
+  "ยังไม่ได้ตั้ง":"Not set",
+  "ยกเลิก":"Cancel",
+  "เวลาที่นั่งโต๊ะ":"Time at the desk",
+  "บันทึกเหตุการณ์":"Activity",
+  "Wi-Fi และอุปกรณ์":"Wi-Fi and devices",
+  "ชื่อ Wi-Fi (2.4GHz)":"Wi-Fi name (2.4GHz)",
+  "กดค้นหาก่อน":"Search first",
+  "รหัส Wi-Fi":"Wi-Fi password",
+  "ค้นหา Wi-Fi":"Search Wi-Fi",
+  "เชื่อมต่อ":"Connect",
+  "รีโมต Xiaomi":"Xiaomi remote",
+  "จำรีโมต":"Learn remote",
+  "จับคู่ light bar":"Pair the light bar",
+  "ถอดปลั๊ก light bar เสียบใหม่ แล้วกดปุ่มนี้ภายใน 10 วินาที":"Unplug the light bar, plug it back in, then press this within 10 seconds",
+  "จับคู่":"Pair",
+  "บอร์ด":"Board",
+  "เริ่มบอร์ดใหม่":"Restart board",
+  "เริ่มบอร์ดใหม่?":"Restart the board?",
+  "ล้างสถิติ":"Clear history",
+  "ลบสถิติทั้งหมดถาวร? ดาวน์โหลด CSV เก็บไว้ก่อนได้":"Delete all desk time for good? You can download the CSV first.",
+  "สัปดาห์":"Week",
+  "เดือน":"Month",
+  "ปี":"Year",
+  "ดาวน์โหลด CSV":"Download CSV",
+  "ส่งคำสั่งไม่ถึงบอร์ด ลองอีกครั้ง":"The board did not get that. Try again.",
+  "บันทึกช่วงเวลาแล้ว":"Hours saved",
+  "บันทึกค่าแล้ว":"Settings saved",
+  "กำลังค้นหา…":"Searching…",
+  "ไม่พบ Wi-Fi ลองค้นหาอีกครั้ง":"No Wi-Fi found. Search again.",
+  "กำลังเชื่อมต่อ รอสักครู่":"Connecting, one moment",
+  "far ต้องมากกว่า near อย่างน้อย 5 และไม่เกิน 160 ซม.":"The far distance must be at least 5 cm more than the near one, up to 160 cm",
+  "leave ต้องอยู่ระหว่าง 5-7200 วินาที":"The away delay must be 5-7200 seconds",
+  "near ต้องอยู่ระหว่าง 10-150 ซม.":"The near distance must be 10-150 cm",
+  "sit ต้องอยู่ระหว่าง 0-60 วินาที":"The seated delay must be 0-60 seconds",
+  "ต้องเป็นตัวเลข":"Enter a number",
+  "เตือนพักต้องเป็น 0 (ปิด) หรือ 10-240 นาที":"The reminder must be 0 (off) or 10-240 minutes",
+  "เลือกวันอย่างน้อย 1 วัน":"Choose at least one day",
+  "เวลาต้องอยู่ระหว่าง 00:00-23:59":"Time must be 00:00-23:59",
+  "เวลาต้องเป็นแบบ 18:30":"Write the time like 18:30",
+  "ไม่รู้จักชื่อค่านี้":"Unknown setting",
+  "ครบเวลาที่ตั้งไว้ ปิดไฟ":"Sleep timer ended, lights off",
+  "จำรีโมตแล้ว":"Remote learned",
+  "นั่งนานแล้ว พักสายตาหน่อย":"Time to rest your eyes",
+  "ปิดไฟอัตโนมัติ":"Lights off automatically",
+  "มีคนมานั่ง":"Sat down",
+  "หมดเวลาพัก กลับมาทำงานอัตโนมัติ":"Pause ended, automatic again",
+  "เปิดไฟอัตโนมัติ":"Lights on automatically",
+  "ไม่มีคนที่โต๊ะ":"Left the desk",
+  "ไม่ได้ยินรีโมต ลองจำใหม่อีกครั้ง":"No remote heard. Try learning again.",
+  "Wi-Fi หลุด":"Wi-Fi dropped",
+  "ค่าไม่ถูกต้อง":"Invalid value",
+  "ตั้งเวลาปิดไฟ":"Sleep timer set",
+  "ต่อ Wi-Fi แล้ว":"Wi-Fi connected",
+  "ต่อ Wi-Fi ไม่ได้":"Could not join Wi-Fi",
+  "พักโหมดอัตโนมัติ":"Automatic control paused",
+  "ยกเลิกเวลาปิดไฟ":"Sleep timer cancelled",
+  "รหัส Wi-Fi ต้องยาว 8-63 ตัว":"Wi-Fi passwords are 8-63 characters",
+  "เปิด Wi-Fi สำหรับตั้งค่า":"Setup Wi-Fi opened",
+  "เลิกพักโหมดอัตโนมัติ":"Automatic control resumed",
+  "เลือกชื่อ Wi-Fi ก่อน":"Choose a Wi-Fi name first",
+  "ไม่รู้จักคำสั่งนี้":"Unknown command"
+};
+let lang='th';try{lang=localStorage.lang==='en'?'en':'th'}catch(e){}
+const L=t=>lang==='en'?EN[t]??t:t,tr=(th,en)=>lang==='en'?en:th;
+let st=null,fails=0,busy=0,toast;
+const dirty={fsched:false,fsense:false};
+$('days').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" value="${d}"><span></span></label>`).join('');
+const say=t=>{$('msg').textContent=L(t);$('msg').classList.add('show');clearTimeout(toast);toast=setTimeout(()=>$('msg').classList.remove('show'),3500)};
+const hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const dur=s=>s<60?s+tr(' วินาที',' sec'):s<3600?(s/60|0)+tr(' นาที',' min'):(s/3600|0)+tr(' ชม. ',' hr ')+(s%3600/60|0)+tr(' นาที',' min');
+const clock=t=>new Date(t*1000).toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+async function post(path,data){
+  busy++;
+  try{
+    const r=await fetch(path,{method:'POST',headers:{'X-Desk':'1'},body:new URLSearchParams(data),signal:AbortSignal.timeout(8000)});
+    if(!r.ok){say(await r.text());return null}
+    return await r.json();
+  }catch(e){say('ส่งคำสั่งไม่ถึงบอร์ด ลองอีกครั้ง');return null}
+  finally{busy--}
+}
+async function act(cmd,v){const s=await post('/api/do',v===undefined?{cmd}:{cmd,v});if(s)show(s);else if(st)show(st);return s}
+async function save(data,note){const s=await post('/api/settings',data);if(s){show(s);if(note)say(note)}else if(st)show(st);return s}
+
+const ok=v=>v?tr('ปกติ','OK'):tr('ไม่พบ','not found');
+function show(s){
+  st=s;const c=s.cfg;
+  paint(s);
+  $('head').textContent=!s.seated?tr('โต๊ะว่างอยู่','The desk is empty'):s.seatedFor<60?tr('เพิ่งนั่งลง','Just sat down'):tr('นั่งมาแล้ว ','At the desk for ')+dur(s.seatedFor);
+  let n;
+  if(!c.auto)n=tr('ปิดโหมดอัตโนมัติไว้','Automatic control is off');
+  else if(s.pause)n=tr('พักโหมดอัตโนมัติ เหลือ ','Automatic control paused, resumes in ')+dur(s.pause);
+  else if(s.changeIn)n=s.seated?tr('ไม่เห็นคน จะปิดไฟใน ','Nobody in view, lights off in ')+dur(s.changeIn):tr('เห็นคนแล้ว กำลังรอให้นั่งนิ่ง','Someone is here, waiting for them to settle');
+  else if(!s.allowed)n=tr('อยู่นอกช่วงเวลาทำงาน ไฟจะไม่เปิดเอง','Outside active hours, lights will not turn on by themselves');
+  else n=tr('โหมดอัตโนมัติทำงานอยู่','Automatic control is on');
+  $('sub').textContent=n;$('sub').className='';
+  $('desk').checked=s.desk;$('bar').checked=s.bar;$('desk').disabled=!s.cc;$('bar').disabled=!s.nrf;
+  $('fixask').textContent=s.bar?tr('ถ้าไฟจริงดับอยู่ กดปุ่มนี้','If the light is really off, press this.'):tr('ถ้าไฟจริงติดอยู่ กดปุ่มนี้','If the light is really on, press this.');
+  for(const k of['bright','temp']){
+    const e=$(k);e.disabled=!s.bar;
+    if(document.activeElement!==e||!e.dataset.drag)e.value=s[k]<0?8:s[k];
+    fill(e);
+    $(k+'v').textContent=!s.bar?tr('(เปิดไฟก่อน)','(turn it on first)'):s[k]<0?tr('(ยังไม่รู้ค่า)','(not known yet)'):s[k]+1+' / 16';
+  }
+  $('sleepv').textContent=s.sleep?tr('จะปิดไฟทั้งคู่ใน ','Both lights off in ')+dur(s.sleep):L('ยังไม่ได้ตั้ง');$('sleepx').hidden=!s.sleep;
+  $('pausev').textContent=s.pause?tr('เหลือ ','Resumes in ')+dur(s.pause):L('ไฟจะไม่เปิดปิดเองระหว่างพัก');$('pausex').hidden=!s.pause;
+  for(const k of['auto','auto_desk','auto_bar'])$(k).checked=c[k];
+  if(!dirty.fsched){
+    $('sched').checked=c.sched;$('start').value=hm(c.start);$('end').value=hm(c.end);
+    for(const i of $('days').querySelectorAll('input'))i.checked=c.days>>i.value&1;
+  }
+  note();
+  if(!dirty.fsense)for(const k of['near','far','sit','leave','remind'])$(k).value=c[k];
+  const x=v=>Math.min(v,MAX)/MAX*100+'%',p=s.cm<0?MAX:s.cm;
+  $('zone').style.width=x(c.near);$('pin').style.left=x(p);
+  $('cm').style.left=Math.min(88,Math.max(8,p/MAX*100))+'%';$('cm').textContent=s.cm<0?tr('ไม่พบวัตถุ','Nothing in range'):s.cm+tr(' ซม.',' cm');
+  $('tn').style.left=x(c.near);$('tf').style.left=x(c.far);
+  $('tn').textContent=c.near;$('tf').textContent=c.far;
+  stats(s);
+  $('log').replaceChildren(...s.events.map(e=>{const l=document.createElement('li'),t=document.createElement('time');t.textContent=e.t?clock(e.t):tr('ก่อนรู้เวลา','No clock yet');l.append(t,L(e.m));return l}));
+  $('net').textContent=s.wifiTrying?tr('กำลังเชื่อมต่อ…','Connecting…'):s.ssid?tr(`ต่ออยู่กับ ${s.ssid} · เปิดเว็บได้ที่ http://desk.local หรือ http://${s.ip}`,`Connected to ${s.ssid} · Open http://desk.local or http://${s.ip}`):s.wifiFailed?tr('ต่อไม่ได้ ตรวจรหัสแล้วลองใหม่','Could not connect. Check the password and try again.'):tr('ยังไม่ได้ต่อ Wi-Fi บ้าน','Not on your home Wi-Fi yet');
+  $('net').className=s.wifiFailed&&!s.ssid?'bad':'';
+  if(!s.ssid&&!show.opened){show.opened=true;$('device').open=true}
+  $('remotev').textContent=s.learning?tr('กดหรือหมุนรีโมตใกล้ๆ บอร์ดตอนนี้','Press or turn the remote near the board now'):s.hasRemote?tr('จำรีโมตไว้แล้ว','Remote learned'):tr('ยังไม่ได้จำรีโมต','No remote learned yet');
+  $('board').textContent=[tr('วิทยุไฟโต๊ะ ','Desk light radio ')+ok(s.cc),tr('วิทยุ light bar ','Light bar radio ')+ok(s.nrf),tr('สัญญาณ Wi-Fi ','Wi-Fi signal ')+(s.rssi?s.rssi+' dBm':'-'),tr('เปิดมาแล้ว ','Running for ')+dur(s.uptime),tr('เวลาบอร์ด ','Board time ')+(s.clock?clock(s.clock):tr('ยังไม่รู้','unknown'))].join(' · ');
+}
+function note(){
+  const a=$('start').value,b=$('end').value;
+  $('schednote').textContent=!$('sched').checked?tr('ตอนนี้เปิดไฟเองได้ตลอดวัน','Lights can turn on at any time'):(b<a?tr(`ข้ามคืน: เริ่ม ${a} จบ ${b} ของวันถัดไป `,`Overnight: from ${a} to ${b} the next day. `):a===b?tr('ทั้งวันในวันที่เลือก ','All day on the chosen days. '):'')+tr('นอกช่วงนี้ไฟจะไม่เปิดเอง แต่ยังปิดเองเมื่อลุก','Outside these hours lights will not turn on by themselves, but still turn off when you leave.');
+}
+// ---------- desk time ----------
+// Days are counted from 1970-01-01 in Thai time, the same as on the board.
+const H={first:0,s:[],day:0,busy:false,view:'week',back:0,from:null,to:null,key:''};
+const D=n=>new Date(n*864e5),N=(y,m,d)=>Date.UTC(y,m,d)/864e5;
+const fmt=(n,o)=>D(n).toLocaleDateString(lang==='en'?'en-GB':'th-TH',{timeZone:'UTC',...o});
+const sat=n=>{const i=H.day-n;return Math.max(H.s[n-H.first]||0,i>=0&&i<7?st.stats[i]:0)};
+const began=()=>{let n=H.day;for(let i=6;i>0;i--)if(st.stats[i]){n=H.day-i;break}return H.s.length?Math.min(n,H.first):n};
+async function loadHistory(){
+  if(H.busy)return;H.busy=true;
+  try{const r=await fetch('/api/history',{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;const h=await r.json();H.first=h.first;H.s=h.s;H.loaded=H.day}
+  catch(e){H.retry=Date.now()+15000}
+  H.busy=false;if(st)stats(st);
+}
+// Rows of the period on screen, newest first: [first day, last day] each.
+function period(){
+  const t=D(H.day),y=t.getUTCFullYear(),m=t.getUTCMonth(),b=[];
+  if(H.view==='week'){const z=H.to??H.day,a=H.from??z-6;for(let i=a;i<=z;i++)b.push([i,i])}
+  else if(H.view==='month'){const a=N(y,m-H.back,1),z=N(y,m-H.back+1,1)-1;for(let i=a;i<=z;i+=7)b.push([i,Math.min(i+6,z)])}
+  else for(let i=0;i<12;i++)b.push([N(y-H.back,i,1),N(y-H.back,i+1,1)-1]);
+  return b.reverse();
+}
+function look(view,back=0,from=null,to=null){Object.assign(H,{view,back,from,to});stats(st)}
+function stats(s){
+  $('stats').hidden=!s.clock;
+  $('nostats').textContent=!s.clock?tr('เริ่มนับเมื่อบอร์ดต่อ Wi-Fi และรู้เวลาแล้ว','Counting starts once the board is on Wi-Fi and knows the time'):s.history?'':tr('พื้นที่เก็บถาวรของบอร์ดใช้ไม่ได้ ตอนนี้เก็บได้แค่ 7 วัน','The board cannot use its permanent storage. Only 7 days are kept.');
+  if(!s.clock)return;
+  H.day=Math.floor((s.clock+25200)/86400);
+  if(H.loaded!==H.day&&!(H.retry>Date.now()))loadHistory();
+  const start=began(),whole=period(),a=whole.at(-1)[0],z=whole[0][1],week=H.view==='week',year=H.view==='year';
+  const rows=whole.filter(r=>r[0]<=H.day),sum=(p,q)=>{let t=0;for(let n=Math.max(p,start);n<=Math.min(q,H.day);n++)t+=sat(n);return t};
+  const v=rows.map(r=>sum(...r)),total=sum(a,z),top=Math.max(3600,...v);
+  let days=0;for(let n=Math.max(a,start);n<=Math.min(z,H.day);n++)days+=sat(n)>0;
+  const short={day:'numeric',month:'short'};
+  $('range').textContent=year?fmt(a,{year:'numeric'}):week?fmt(a,short)+' – '+fmt(z,{...short,year:'numeric'}):fmt(a,{month:'long',year:'numeric'});
+  $('older').disabled=a<=start;$('newer').disabled=z>=H.day;
+  $('older').ariaLabel=tr('ก่อนหน้า','Earlier');$('newer').ariaLabel=tr('ถัดไป','Later');
+  $('older').onclick=()=>week?look('week',0,null,a-1):look(H.view,H.back+1);
+  $('newer').onclick=()=>week?look('week',0,null,z+7>=H.day?null:z+7):look(H.view,H.back-1);
+  $('sum').textContent=total?tr('รวม ','Total ')+dur(total):tr('ไม่มีข้อมูลช่วงนี้','Nothing recorded');
+  $('avg').textContent=days?tr(`เฉลี่ยวันละ ${dur(total/days|0)} จาก ${days} วันที่นั่ง`,`${dur(total/days|0)} a day on average, over ${days} ${days>1?'days':'day'} at the desk`):'';
+  $('since').textContent=tr('เก็บมาตั้งแต่ ','Recorded since ')+fmt(start,{day:'numeric',month:'long',year:'numeric'})+tr(' รวมทั้งหมด ',', ')+dur(sum(start,H.day))+tr('',' in all');
+  const label=([p,q])=>year?fmt(p,{month:'short'}):!week?D(p).getUTCDate()+(q>p?'–'+D(q).getUTCDate():''):p===H.day?tr('วันนี้','Today'):p===H.day-1?tr('เมื่อวาน','Yesterday'):WEEK[lang][D(p).getUTCDay()]+' '+D(p).getUTCDate();
+  const key=[H.view,a,z,H.day,lang].join();
+  if(H.key!==key){
+    H.key=key;const tag=week?'div':'button';
+    $('bars').innerHTML=rows.map(r=>`<${tag} class="bar"><span>${label(r)}</span><span><i style="--w:0"></i></span><b></b></${tag}>`).join('');
+    if(!week)[...$('bars').children].forEach((e,i)=>e.onclick=()=>{
+      const[p,q]=rows[i],t=D(H.day),d=D(p);
+      if(year)look('month',(t.getUTCFullYear()-d.getUTCFullYear())*12+t.getUTCMonth()-d.getUTCMonth());
+      else look('week',0,p,Math.min(q,H.day));
+    });
+    $('bars').offsetHeight;
+  }
+  [...$('bars').children].forEach((e,i)=>{
+    e.querySelector('i').style.setProperty('--w',v[i]?Math.max(.006,v[i]/top):0);
+    const x=v[i]?dur(v[i]):'-';if(e.lastChild.textContent!==x)e.lastChild.textContent=x;
+  });
+  for(const b of document.querySelectorAll('[data-view]')){b.setAttribute('aria-pressed',b.dataset.view===H.view);b.onclick=()=>look(b.dataset.view)}
+}
+$('csv').onclick=async()=>{
+  H.retry=0;await loadHistory();
+  if(H.loaded!==H.day)return say('ส่งคำสั่งไม่ถึงบอร์ด ลองอีกครั้ง');
+  let t='date,seconds,hours\n';
+  for(let n=began();n<=H.day;n++)t+=D(n).toISOString().slice(0,10)+','+sat(n)+','+(sat(n)/3600).toFixed(2)+'\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));
+  a.download='desk-time-'+D(H.day).toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+};
+
+async function poll(){
+  if(!document.hidden&&!busy){
+    try{
+      const r=await fetch('/api/state',{signal:AbortSignal.timeout(5000)});const s=await r.json();
+      fails=0;if(!busy)show(s);
+    }catch(e){if(++fails>=3){$('head').textContent=tr('ติดต่อบอร์ดไม่ได้','Cannot reach the board');$('sub').textContent=tr('ตรวจว่าบอร์ดมีไฟและมือถืออยู่ใน Wi-Fi เดียวกัน กำลังลองใหม่เอง','Check that the board has power and your phone is on the same Wi-Fi. Retrying.');$('sub').className='bad'}}
+  }
+  setTimeout(poll,1000);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-do]');
+  if(b&&(!b.dataset.ask||confirm(L(b.dataset.ask)))){
+    if(b.dataset.do==='defaults')dirty.fsched=dirty.fsense=false;
+    if(b.dataset.do==='clearstats'){H.s=[];H.first=0;H.back=0;H.from=H.to=null;H.key='';act('clearstats').then(loadHistory)}
+    else act(b.dataset.do,b.dataset.v);
+  }
+});
+for(const k of['desk','bar'])$(k).onchange=e=>act(k,+e.target.checked);
+$('barfix').onclick=()=>act('barfix',+!st.bar);
+for(const k of['bright','temp']){const e=$(k);e.oninput=()=>{e.dataset.drag=1;fill(e);paint(st);$(k+'v').textContent=+e.value+1+' / 16'};e.onchange=async()=>{await act(k,e.value);delete e.dataset.drag}}
+for(const e of document.querySelectorAll('[data-set]'))e.onchange=()=>save({[e.id]:+e.checked});
+for(const f of['fsched','fsense'])$(f).addEventListener('input',()=>{dirty[f]=true;if(f==='fsched')note()});
+$('fsched').onsubmit=async e=>{
+  e.preventDefault();let d=0;for(const i of $('days').querySelectorAll(':checked'))d|=1<<i.value;
+  if(!d)return say('เลือกวันอย่างน้อย 1 วัน');
+  dirty.fsched=false;
+  if(!await save({sched:+$('sched').checked,start:$('start').value,end:$('end').value,days:d},'บันทึกช่วงเวลาแล้ว'))dirty.fsched=true;
+};
+$('fsense').onsubmit=async e=>{
+  e.preventDefault();const d={};for(const k of['near','far','sit','leave','remind'])d[k]=$(k).value;
+  const keep={...d};dirty.fsense=false;
+  if(!await save(d,'บันทึกค่าแล้ว')){dirty.fsense=true;for(const k in keep)$(k).value=keep[k]}
+};
+$('scan').onclick=async()=>{
+  const b=$('scan');b.disabled=true;b.textContent=L('กำลังค้นหา…');let list=null;
+  for(let i=0;i<12&&!list;i++){const r=await post('/api/scan',{});if(!r)break;list=r.list;if(!list)await new Promise(f=>setTimeout(f,1200))}
+  b.disabled=false;b.textContent=L('ค้นหา Wi-Fi');
+  if(!list||!list.length)return say('ไม่พบ Wi-Fi ลองค้นหาอีกครั้ง');
+  const seen=new Set();$('ssid').replaceChildren(...list.filter(w=>w.n&&!seen.has(w.n)&&seen.add(w.n)).map(w=>new Option(w.n+(w.o?tr(' (ไม่มีรหัส)',' (open)'):''),w.n)));
+};
+$('fwifi').onsubmit=async e=>{e.preventDefault();if(await post('/api/wifi',{ssid:$('ssid').value,pass:$('pass').value})){$('pass').value='';say('กำลังเชื่อมต่อ รอสักครู่')}};
+
+// ---------- language ----------
+const fixed=[];
+for(let n,w=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);n=w.nextNode();){const t=n.data.trim();if(EN[t])fixed.push([n,t,n.data])}
+function speak(to){
+  lang=to;try{localStorage.lang=to}catch(e){}
+  document.documentElement.lang=to;document.title=L('ไฟโต๊ะ');
+  for(const[n,t,raw]of fixed)n.data=raw.replace(t,()=>L(t));
+  $('days').querySelectorAll('label').forEach(e=>e.lastChild.textContent=WEEK[lang][e.firstChild.value]);
+  document.querySelector('.ruler').setAttribute('aria-label',tr('ระยะที่เซนเซอร์วัดได้','Distance measured by the sensor'));
+  for(const b of document.querySelectorAll('[data-lang]')){b.setAttribute('aria-pressed',b.dataset.lang===to);b.onclick=()=>speak(b.dataset.lang)}
+  if(st)show(st);
+}
+
+// ---------- 3D stage ----------
+function fill(e){e.style.setProperty('--v',e.value/15)}
+function paint(s){
+  if(!s)return;
+  const lv=k=>+$(k).value,b=$('bright').dataset.drag||s.bright>=0?($('bright').dataset.drag?lv('bright'):s.bright):10,t=$('temp').dataset.drag?lv('temp'):s.temp>=0?s.temp:5;
+  if(typeof Scene==='undefined'||!Scene)return;
+  Scene.update(s);Scene.light(s.bar?.12+.88*Math.pow(b/15,1.4):0,t/15);
+  document.documentElement.style.setProperty('--lamp',Scene.tint(s.bar?t/15:.3));
+}
+if(!Scene)document.body.classList.add('flat');
+else{
+  const stage=$('gl'),stops=[...document.querySelectorAll('[data-cam]')];
+  // The camera rests on a section, then travels to the next one over its last part.
+  const follow=()=>{
+    const wide=matchMedia('(min-width:900px)').matches,line=wide?innerHeight*.45:stage.getBoundingClientRect().bottom+(innerHeight-stage.getBoundingClientRect().bottom)*.4;
+    let t=0;
+    stops.forEach((e,i)=>{const r=e.getBoundingClientRect(),f=(line-r.top)/r.height;if(f>=0){const k=Math.min(1,Math.max(0,(f-.62)/.38));t=i+k*k*(3-2*k)}});
+    Scene.camera(scrollY<8?0:t);
+  };
+  addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow);follow();
+  const at=e=>{const r=stage.getBoundingClientRect();return Scene.hit(e.clientX-r.left,e.clientY-r.top)};
+  stage.onclick=e=>{const k=at(e);if(k&&st&&!$(k).disabled)act(k,+!st[k])};
+  stage.onpointermove=e=>{stage.style.cursor=at(e)?'pointer':''};
+}
+speak(lang);
+poll();
+</script>
+</body>
+</html>
